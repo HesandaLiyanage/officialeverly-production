@@ -1,0 +1,419 @@
+/*
+ * landing.css - Landing page styles (Modern Redesign)
+ * Depends on base.css for reset, variables, and base styles
+ */
+
+/* Scroll Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    opacity: 0;
+    animation: fadeInUp 0.7s ease-out forwards;
+}
+
+/* Hero Section with Video Background */
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 92vh;
+    min-height: 620px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    z-index: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(15, 10, 30, 0.55) 0%, rgba(30, 15, 50, 0.50) 100%);
+    z-index: 2;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    max-width: 850px;
+    padding: 0 32px;
+}
+
+.hero-title {
+    font-size: 68px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 20px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.hero-subtitle {
+    font-size: 19px;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.75;
+    font-weight: 400;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* Features Section */
+.features-section {
+    padding: 110px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+    background: #FFFFFF;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 72px;
+}
+
+.section-title {
+    font-size: 42px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 16px;
+    letter-spacing: -0.025em;
+}
+
+.section-description {
+    font-size: 17px;
+    color: #6B7280;
+    max-width: 640px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+.get-started-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 30px;
+    background: #7C3AED;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.25s ease;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+}
+
+.get-started-btn:hover {
+    background: #6D28D9;
+    transform: translateY(-1px);
+}
+
+/* Features Grid */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 56px;
+}
+
+.feature-card {
+    background: #FFFFFF;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: #D1D5DB;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.feature-image {
+    width: 100%;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.feature-image svg {
+    width: 100%;
+    height: 100%;
+}
+
+.feature-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    margin: 22px 24px 10px 24px;
+    letter-spacing: -0.01em;
+}
+
+.feature-description {
+    font-size: 14px;
+    color: #6B7280;
+    line-height: 1.7;
+    margin: 0 24px 24px 24px;
+    font-weight: 400;
+}
+
+/* Testimonials Section */
+.testimonials-section {
+    padding: 110px 48px;
+    background: #F9FAFB;
+}
+
+.testimonials-section .section-title {
+    text-align: center;
+    margin-bottom: 64px;
+}
+
+.testimonials-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.testimonial-card {
+    background: #FFFFFF;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-3px);
+    border-color: #D1D5DB;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+}
+
+.testimonial-image {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.testimonial-image svg {
+    width: 100%;
+    height: 100%;
+}
+
+.testimonial-text {
+    font-size: 15px;
+    color: #374151;
+    line-height: 1.75;
+    margin: 24px 28px 16px 28px;
+    font-style: italic;
+    font-weight: 400;
+}
+
+.testimonial-author {
+    font-size: 14px;
+    color: #7C3AED;
+    font-weight: 600;
+    margin: 0 28px 28px 28px;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    background: #111827;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 60%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(124, 58, 237, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.cta-section::after {
+    content: '';
+    position: absolute;
+    bottom: -50%;
+    right: -20%;
+    width: 60%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(124, 58, 237, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.cta-title {
+    font-size: 44px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 36px;
+    letter-spacing: -0.025em;
+    position: relative;
+    z-index: 1;
+}
+
+.cta-button-large {
+    display: inline-block;
+    padding: 15px 36px;
+    background: #7C3AED;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.25s ease;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.01em;
+}
+
+.cta-button-large:hover {
+    background: #6D28D9;
+    transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+
+    .features-grid,
+    .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        height: 72vh;
+        min-height: 500px;
+    }
+
+    .hero-title {
+        font-size: 44px;
+    }
+
+    .hero-subtitle {
+        font-size: 17px;
+    }
+
+    .features-section,
+    .testimonials-section {
+        padding: 72px 24px;
+    }
+
+    .section-title {
+        font-size: 32px;
+    }
+
+    .section-description {
+        font-size: 15px;
+    }
+
+    .features-grid,
+    .testimonials-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .cta-section {
+        padding: 80px 24px;
+    }
+
+    .cta-title {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-section {
+        height: 60vh;
+        min-height: 440px;
+    }
+
+    .hero-title {
+        font-size: 34px;
+    }
+
+    .hero-subtitle {
+        font-size: 15px;
+        padding: 0 16px;
+    }
+
+    .features-section,
+    .testimonials-section {
+        padding: 56px 16px;
+    }
+
+    .section-title {
+        font-size: 26px;
+    }
+
+    .section-description {
+        font-size: 14px;
+    }
+
+    .cta-section {
+        padding: 64px 16px;
+    }
+
+    .cta-title {
+        font-size: 26px;
+    }
+
+    .cta-button-large {
+        padding: 14px 32px;
+        font-size: 15px;
+    }
+}
+
+/* Video Loading Fix */
+@media (prefers-reduced-motion: reduce) {
+    .hero-video {
+        animation: none;
+    }
+
+    .fade-in-up {
+        opacity: 1;
+        animation: none;
+    }
+}
