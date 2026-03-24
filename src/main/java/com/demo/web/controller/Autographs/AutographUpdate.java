@@ -46,16 +46,10 @@ public class AutographUpdate extends HttpServlet {
         if (filePart != null && filePart.getSize() > 0) {
             fileUploaded = true;
             String fileName = extractFileName(filePart);
-            String uploadPath = getServletContext().getRealPath("") + File.separator + "dbimages";
-
-            File uploadDir = new File(uploadPath);
-            if (!uploadDir.exists()) uploadDir.mkdirs();
-
             String uniqueFileName = "autograph_" + autographIdStr + "_" + System.currentTimeMillis() + "_" + fileName;
-            try {
-                filePart.write(uploadPath + File.separator + uniqueFileName);
-                newPicUrl = uniqueFileName;
-            } catch (IOException e) {}
+            try (java.io.InputStream fileContent = filePart.getInputStream()) {
+                newPicUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, filePart.getContentType());
+            } catch (Exception e) {}
         }
 
         AutographUpdateRequest req = new AutographUpdateRequest(

@@ -1,0 +1,23 @@
+steps:
+  - name: 'maven:3.9-eclipse-temurin-17'
+    entrypoint: mvn
+    args: ['clean', 'package', '-DskipTests']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '$_IMAGE_TAG', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '$_IMAGE_TAG']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - my-app
+      - --image=$_IMAGE_TAG
+      - --region=asia-south1
+      - --platform=managed
+
+substitutions:
+  _IMAGE_TAG: asia-south1-docker.pkg.dev/$PROJECT_ID/my-app/webapp:$SHORT_SHA

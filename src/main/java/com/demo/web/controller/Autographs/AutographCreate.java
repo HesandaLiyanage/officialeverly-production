@@ -43,17 +43,11 @@ public class AutographCreate extends HttpServlet {
 
         if (filePart != null && filePart.getSize() > 0) {
             String fileName = extractFileName(filePart);
-            String uploadPath = getServletContext().getRealPath("") + File.separator + "dbimages";
-
-            File uploadDir = new File(uploadPath);
-            if (!uploadDir.exists()) uploadDir.mkdirs();
-
-            String uniqueFileName = System.currentTimeMillis() + "_" + fileName;
-            try {
-                filePart.write(uploadPath + File.separator + uniqueFileName);
-                picUrl = uniqueFileName;
-            } catch (IOException e) {
-                request.setAttribute("error", "Error uploading image.");
+            String uniqueFileName = "autograph_" + System.currentTimeMillis() + "_" + fileName;
+            try (java.io.InputStream fileContent = filePart.getInputStream()) {
+                picUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, filePart.getContentType());
+            } catch (Exception e) {
+                request.setAttribute("error", "Error uploading image to cloud.");
                 request.getRequestDispatcher("/addautograph").forward(request, response);
                 return;
             }

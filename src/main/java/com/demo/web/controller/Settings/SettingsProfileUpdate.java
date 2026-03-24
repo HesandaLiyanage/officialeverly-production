@@ -58,16 +58,10 @@ public class SettingsProfileUpdate extends HttpServlet {
         if (filePart != null && filePart.getSize() > 0) {
             fileUploaded = true;
             String fileName = extractFileName(filePart);
-            String uploadPath = getServletContext().getRealPath("") + File.separator + "uploads";
-
-            File uploadDir = new File(uploadPath);
-            if (!uploadDir.exists()) uploadDir.mkdirs();
-
-            String uniqueFileName = System.currentTimeMillis() + "_" + fileName;
-            try {
-                filePart.write(uploadPath + File.separator + uniqueFileName);
-                profilePictureUrl = uniqueFileName;
-            } catch (IOException e) {}
+            String uniqueFileName = "profile_" + System.currentTimeMillis() + "_" + fileName;
+            try (java.io.InputStream fileContent = filePart.getInputStream()) {
+                profilePictureUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, filePart.getContentType());
+            } catch (Exception e) {}
         }
 
         SettingsProfileRequest req = new SettingsProfileRequest(

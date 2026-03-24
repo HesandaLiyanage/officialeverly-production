@@ -1,113 +1,74 @@
 package com.demo.web.util;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
 public class DatabaseUtil {
+    private static HikariDataSource dataSource;
     private static Properties dbProperties;
-    private static boolean initialized = false;
 
     static {
         loadDatabaseProperties();
-        loadDatabaseDriver();
+        initDataSource();
     }
 
-    /**
-     * Initialize database utility with servlet context
-     * This method can be called from filters or listeners
-     */
     public static void initialize(javax.servlet.ServletContext context) {
-        if (!initialized) {
+        if (dataSource == null) {
             loadDatabaseProperties();
-            loadDatabaseDriver();
-            initialized = true;
+            initDataSource();
         }
     }
 
-    /**
-     * Load database properties from db.properties file
-     */
     private static void loadDatabaseProperties() {
         dbProperties = new Properties();
-        InputStream input = null;
-
-        try {
-            // Try multiple locations for the properties file
-            input = DatabaseUtil.class.getClassLoader().getResourceAsStream("config/db.properties");
-
-            if (input == null) {
-                input = DatabaseUtil.class.getResourceAsStream("/config/db.properties");
-            }
-
-            if (input == null) {
-                input = DatabaseUtil.class.getClassLoader().getResourceAsStream("db.properties");
-            }
-
-            if (input == null) {
-                // Fallback to default values for development
-                System.err.println("WARNING: db.properties not found, using default values");
-                setDefaultProperties();
-                return;
-            }
-
-            dbProperties.load(input);
-            System.out.println("Database properties loaded successfully");
-
-        } catch (IOException e) {
-            System.err.println("Error loading database properties, using defaults");
-            setDefaultProperties();
-        } finally {
+        try (InputStream input = DatabaseUtil.class.getClassLoader().getResourceAsStream("config/db.properties")) {
             if (input != null) {
-                try {
-                    input.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                dbProperties.load(input);
+                System.out.println("Database properties loaded.");
+            } else {
+                System.err.println("db.properties not found, falling back strictly to ENV variables.");
             }
+        } catch (IOException e) {
+            System.err.println("Error loading db.properties: " + e.getMessage());
         }
     }
 
-    /**
-     * Set default database properties for development
-     */
-    private static void setDefaultProperties() {
-        dbProperties = new Properties();
-        dbProperties.setProperty("db.driver", "org.postgresql.Driver");
-        dbProperties.setProperty("db.url", "jdbc:postgresql://localhost:5432/your_database_name");
-        dbProperties.setProperty("db.username", "postgres");
-        dbProperties.setProperty("db.password", "password");
+    private static void initDataSource() {
+        // Environment variables override static properties
+        String url = System.getenv("DB_URL") != null ? System.getenv("DB_URL") : dbProperties.getProperty("db.url", "jdbc:postgresql://localhost:5432/postgres");
+        String username = System.getenv("DB_USER") != null ? System.getenv("DB_USER") : dbProperties.getProperty("db.username", "postgres");
+        String password = System.getenv("DB_PASS") != null ? System.getenv("DB_PASS") : dbProperties.getProperty("db.password", "password");
+
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
+        
+        // Optimize HikariCP for PostgreSQL
+        config.setDriverClassName("org.postgresql.Driver");
+        config.addDataSourceProperty("cachePrepStmts", "true");
+        config.addDataSourceProperty("prepStmtCacheSize", "250");
+        config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        config.addDataSourceProperty("useServerPrepStmts", "true");
+        
+        config.setMaximumPoolSize(20);
+        config.setMinimumIdle(2);
+        config.setIdleTimeout(30000);
+        config.setConnectionTimeout(30000);
+
+        dataSource = new HikariDataSource(config);
     }
 
-    /**
-     * Load PostgreSQL JDBC driver
-     */
-    private static void loadDatabaseDriver() {
-        try {
-            String driverClass = dbProperties.getProperty("db.driver");
-            Class.forName(driverClass);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("PostgreSQL JDBC Driver not found. Add postgresql jar to classpath", e);
-        }
-    }
-
-    /**
-     * Get database connection
-     */
     public static Connection getConnection() throws SQLException {
-        String url = dbProperties.getProperty("db.url");
-        String username = dbProperties.getProperty("db.username");
-        String password = dbProperties.getProperty("db.password");
-
-        return DriverManager.getConnection(url, username, password);
+        return dataSource.getConnection();
     }
 
-    /**
-     * Test database connection
-     */
     public static boolean testConnection() {
         try (Connection conn = getConnection()) {
             return conn != null && !conn.isClosed();
@@ -117,12 +78,7 @@ public class DatabaseUtil {
         }
     }
 
-    /**
-     * Get database URL (for debugging)
-     */
     public static String getDatabaseUrl() {
-        return dbProperties.getProperty("db.url");
+        return System.getenv("DB_URL") != null ? System.getenv("DB_URL") : dbProperties.getProperty("db.url");
     }
 }
-
-// End of file - make sure this closing brace is present

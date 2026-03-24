@@ -54,6 +54,27 @@
             <artifactId>postgresql</artifactId>
             <version>42.7.0</version>
         </dependency>
+
+        <!-- HikariCP Database Connection Pool -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+
+        <!-- Google Cloud Storage SDK -->
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-storage</artifactId>
+            <version>2.36.1</version>
+        </dependency>
+
+        <!-- Redis Client (Jedis) for distributed state/sessions -->
+        <dependency>
+            <groupId>redis.clients</groupId>
+            <artifactId>jedis</artifactId>
+            <version>5.1.2</version>
+        </dependency>
     </dependencies>
 
     <build>

@@ -242,11 +242,9 @@ public class EventService {
                 String fileName = getSubmittedFileName(request.getFilePart());
                 String fileExtension = fileName.substring(fileName.lastIndexOf("."));
                 String uniqueFileName = "event_" + UUID.randomUUID().toString() + fileExtension;
-                File uploadDir = new File(request.getUploadPath());
-                if (!uploadDir.exists()) uploadDir.mkdirs();
-                String filePath = request.getUploadPath() + File.separator + uniqueFileName;
-                request.getFilePart().write(filePath);
-                eventPicUrl = "media_uploads/" + uniqueFileName;
+                try (java.io.InputStream fileContent = request.getFilePart().getInputStream()) {
+                    eventPicUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, request.getFilePart().getContentType());
+                }
             }
 
             Event newEvent = new Event();
@@ -325,11 +323,9 @@ public class EventService {
                 String fileName = getSubmittedFileName(request.getFilePart());
                 String fileExtension = fileName.substring(fileName.lastIndexOf("."));
                 String uniqueFileName = "event_" + UUID.randomUUID().toString() + fileExtension;
-                File uploadDir = new File(request.getUploadPath());
-                if (!uploadDir.exists()) uploadDir.mkdirs();
-                String filePath = request.getUploadPath() + File.separator + uniqueFileName;
-                request.getFilePart().write(filePath);
-                eventPicUrl = "media_uploads/" + uniqueFileName;
+                try (java.io.InputStream fileContent = request.getFilePart().getInputStream()) {
+                    eventPicUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, request.getFilePart().getContentType());
+                }
             }
 
             List<Integer> oldGroupIds = eventDAO.getGroupIdsForEvent(eventId);
@@ -497,15 +493,7 @@ public class EventService {
     // --- Private Helpers ---
 
     private void deleteEventImage(String realPathBase, String imageUrl) {
-        try {
-            String realPath = realPathBase + File.separator + imageUrl;
-            File imageFile = new File(realPath);
-            if (imageFile.exists()) {
-                imageFile.delete();
-            }
-        } catch (Exception e) {
-            // Ignored
-        }
+        // CloudStorageUtil lifecycle handles deletions or unimplemented
     }
 
     private String getSubmittedFileName(Part part) {

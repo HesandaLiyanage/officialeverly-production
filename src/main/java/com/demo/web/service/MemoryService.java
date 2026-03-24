@@ -187,12 +187,10 @@ public class MemoryService {
             // USE UTILITY: Encrypt the file using EncryptionService
             EncryptionService.FileEncryptionResult encResult = EncryptionService.encryptFile(fileBytes);
 
-            // Save encrypted data to physical disk
+            // Save encrypted data to Cloud Storage statelessly
             String uniqueFilename = UUID.randomUUID().toString() + ".enc";
-            String physicalPath = PHYSICAL_UPLOAD_PATH + File.separator + uniqueFilename;
-            try (FileOutputStream fos = new FileOutputStream(physicalPath)) {
-                fos.write(encResult.getEncryptedFileData());
-            }
+            String cloudUrl = com.demo.web.util.CloudStorageUtil.uploadFile(
+                    new java.io.ByteArrayInputStream(encResult.getEncryptedFileData()), uniqueFilename, "application/octet-stream");
 
             // DB: Store encryption key and media metadata
             mediaDAO.storeMediaEncryptionKey(
@@ -394,12 +392,10 @@ public class MemoryService {
                     // Encrypt
                     EncryptionService.FileEncryptionResult encResult = EncryptionService.encryptFile(fileBytes);
 
-                    // Save physical file
+                    // Save physical file to Cloud Storage statelessly
                     String uniqueFilename = UUID.randomUUID().toString() + ".enc";
-                    String physicalPath = PHYSICAL_UPLOAD_PATH + File.separator + uniqueFilename;
-                    try (FileOutputStream fos = new FileOutputStream(physicalPath)) {
-                        fos.write(encResult.getEncryptedFileData());
-                    }
+                    String cloudUrl = com.demo.web.util.CloudStorageUtil.uploadFile(
+                            new java.io.ByteArrayInputStream(encResult.getEncryptedFileData()), uniqueFilename, "application/octet-stream");
 
                     // Store encryption key lookup
                     mediaDAO.storeMediaEncryptionKey(
@@ -473,10 +469,7 @@ public class MemoryService {
                 try {
                     String filePath = item.getFilePath();
                     if (filePath != null && !filePath.isEmpty()) {
-                        File file = new File(filePath);
-                        if (file.exists()) {
-                            file.delete();
-                        }
+                        // TODO: Implement CloudStorageUtil.deleteFile(filePath) 
                     }
                     mediaDAO.deleteMediaItem(item.getMediaId());
                 } catch (Exception ignored) {}

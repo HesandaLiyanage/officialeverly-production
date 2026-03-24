@@ -93,16 +93,9 @@ public class GroupService {
                 String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
                 String fileExtension = fileName.substring(fileName.lastIndexOf("."));
                 String uniqueFileName = "group_" + UUID.randomUUID().toString() + fileExtension;
-                String uploadPath = req.getApplicationPath() + File.separator + UPLOAD_DIR;
-
-                File uploadDir = new File(uploadPath);
-                if (!uploadDir.exists()) uploadDir.mkdirs();
-
-                String filePath = uploadPath + File.separator + uniqueFileName;
                 try (InputStream fileContent = filePart.getInputStream()) {
-                    Files.copy(fileContent, Paths.get(filePath), StandardCopyOption.REPLACE_EXISTING);
+                    groupPicUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, filePart.getContentType());
                 }
-                groupPicUrl = req.getContextPath() + "/" + UPLOAD_DIR + "/" + uniqueFileName;
             }
 
             Group newGroup = new Group();
@@ -298,15 +291,10 @@ public class GroupService {
             if (filePart != null && filePart.getSize() > 0) {
                 String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
                 String fileExtension = fileName.substring(fileName.lastIndexOf("."));
-                String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
-
-                String uploadPath = req.getApplicationPath() + File.separator + "uploads" + File.separator + "groups";
-                File uploadDir = new File(uploadPath);
-                if (!uploadDir.exists()) uploadDir.mkdirs();
-
-                String filePath = uploadPath + File.separator + uniqueFileName;
-                filePart.write(filePath);
-                groupPicUrl = req.getContextPath() + "/uploads/groups/" + uniqueFileName;
+                String uniqueFileName = "group_" + UUID.randomUUID().toString() + fileExtension;
+                try (InputStream fileContent = filePart.getInputStream()) {
+                    groupPicUrl = com.demo.web.util.CloudStorageUtil.uploadFile(fileContent, uniqueFileName, filePart.getContentType());
+                }
             }
 
             existingGroup.setName(req.getGroupName().trim());
