@@ -40,10 +40,17 @@ public class DatabaseUtil {
     }
 
     private static void initDataSource() {
-        // Environment variables override static properties
-        String url = System.getenv("DB_URL") != null ? System.getenv("DB_URL") : dbProperties.getProperty("db.url", "jdbc:postgresql://localhost:5432/postgres");
-        String username = System.getenv("DB_USER") != null ? System.getenv("DB_USER") : dbProperties.getProperty("db.username", "postgres");
-        String password = System.getenv("DB_PASS") != null ? System.getenv("DB_PASS") : dbProperties.getProperty("db.password", "password");
+        String env = System.getenv("APP_ENV");
+        if (env == null || env.isEmpty()) {
+            env = "local"; // Default to local for easy dev testing
+        }
+
+        String prefix = env.equalsIgnoreCase("production") || env.equalsIgnoreCase("prod") ? "prod.db." : "local.db.";
+
+        String url = resolveEnvVar(dbProperties.getProperty(prefix + "url"));
+        String username = resolveEnvVar(dbProperties.getProperty(prefix + "username"));
+        String password = resolveEnvVar(dbProperties.getProperty(prefix + "password"));
+        String driver = resolveEnvVar(dbProperties.getProperty(prefix + "driver", "org.postgresql.Driver"));
 
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(url);
@@ -51,7 +58,7 @@ public class DatabaseUtil {
         config.setPassword(password);
         
         // Optimize HikariCP for PostgreSQL
-        config.setDriverClassName("org.postgresql.Driver");
+        config.setDriverClassName(driver);
         config.addDataSourceProperty("cachePrepStmts", "true");
         config.addDataSourceProperty("prepStmtCacheSize", "250");
         config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
@@ -79,6 +86,17 @@ public class DatabaseUtil {
     }
 
     public static String getDatabaseUrl() {
-        return System.getenv("DB_URL") != null ? System.getenv("DB_URL") : dbProperties.getProperty("db.url");
+        String env = System.getenv("APP_ENV");
+        String prefix = (env != null && (env.equalsIgnoreCase("production") || env.equalsIgnoreCase("prod"))) ? "prod.db." : "local.db.";
+        return resolveEnvVar(dbProperties.getProperty(prefix + "url"));
+    }
+
+    private static String resolveEnvVar(String value) {
+        if (value != null && value.startsWith("${") && value.endsWith("}")) {
+            String envVarName = value.substring(2, value.length() - 1);
+            String envValue = System.getenv(envVarName);
+            return envValue != null ? envValue : "";
+        }
+        return value;
     }
 }
