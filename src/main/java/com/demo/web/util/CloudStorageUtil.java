@@ -1,27 +1,34 @@
 package com.demo.web.util;
 
-import com.google.cloud.storage.BlobId;
-import com.google.cloud.storage.BlobInfo;
-import com.google.cloud.storage.Storage;
-import com.google.cloud.storage.StorageOptions;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.core.sync.RequestBody;
 import java.io.InputStream;
 
 public class CloudStorageUtil {
 
-    private static Storage storage;
+    private static S3Client s3Client;
     private static String bucketName;
+    private static String regionName;
     private static boolean enabled;
 
     static {
-        // Read configuration from env payload
-        bucketName = System.getenv("GCS_BUCKET_NAME");
+        // AWS credentials map automatically from ENV: AWS_ACCESS_KEY_ID & AWS_SECRET_ACCESS_KEY
+        bucketName = System.getenv("AWS_S3_BUCKET");
+        regionName = System.getenv("AWS_REGION") != null ? System.getenv("AWS_REGION") : "us-east-1";
+
         if (bucketName != null && !bucketName.isEmpty()) {
-            storage = StorageOptions.getDefaultInstance().getService();
+            s3Client = S3Client.builder()
+                .region(Region.of(regionName))
+                .credentialsProvider(DefaultCredentialsProvider.create())
+                .build();
             enabled = true;
-            System.out.println("GCS Enabled for bucket: " + bucketName);
+            System.out.println("AWS S3 Enabled for bucket: " + bucketName);
         } else {
             enabled = false;
-            System.err.println("GCS_BUCKET_NAME env variable not set. Running in local fallback mode (Not recommended for production).");
+            System.err.println("AWS_S3_BUCKET env variable not set. Running in local fallback mode.");
         }
     }
 
@@ -30,20 +37,21 @@ public class CloudStorageUtil {
      * @param inputStream the data
      * @param fileName a unique unique filename (e.g., UUID + extension)
      * @param contentType image/png, image/jpeg, video/mp4, etc.
-     * @return Full Public URL path to the GCS resource, or local path if fallback.
+     * @return Full Public URL path to the AWS S3 resource, or local path if fallback.
      */
     public static String uploadFile(InputStream inputStream, String fileName, String contentType) throws Exception {
         if (!enabled) {
-            // Local fallback logic (stubbed for illustration - avoid invoking this when in GCP)
             return "local_uploads/" + fileName; 
         }
 
-        BlobId blobId = BlobId.of(bucketName, fileName);
-        BlobInfo blobInfo = BlobInfo.newBuilder(blobId).setContentType(contentType).build();
+        PutObjectRequest putOb = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(fileName)
+                .contentType(contentType)
+                .build();
         
-        storage.createFrom(blobInfo, inputStream);
+        s3Client.putObject(putOb, RequestBody.fromInputStream(inputStream, inputStream.available()));
 
-        // Standard public URL for GCS bucket objects
-        return "https://storage.googleapis.com/" + bucketName + "/" + fileName;
+        return "https://" + bucketName + ".s3." + regionName + ".amazonaws.com/" + fileName;
     }
 }

@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+      docker: 20
+  build:
+    commands:
+      - echo "Building Maven project..."
+      - mvn clean package -DskipTests
+      - echo "Building Docker image..."
+      - docker build -t everly-app .
+  post_build:
+    commands:
+      - echo "Docker image ready to push to AWS ECR..."
